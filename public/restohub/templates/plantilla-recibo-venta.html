@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recibo de venta · Restaurante Edison</title>
+<!--
+  Plantilla imprimible: Recibo de venta (mostrador / POS, NO tributario).
+  Estilo: tokens exactos de Restaurante Edison (papel cálido + teal #0b5d5b + dorado #e8a33d).
+  Marcadores entre dobles llaves: un generador los rellena. Las filas de ítems se repiten en {{items}}.
+  No es comprobante tributario SRI: para eso existe plantilla-ride-factura-licencia.html.
+  Abre en el navegador y usa «Imprimir → Guardar como PDF» (A4). Sin fuentes externas.
+-->
+<style>
+  :root{
+    --c-primary:#1f9d94;--c-primary-dark:#0b5d5b;--c-primary-soft:#dcefe9;
+    --c-acc:#e8a33d;--c-acc-soft:#fbeccb;--c-acc-ink:#6b4208;
+    --c-bg:#f3eee2;--c-surface:#fffdf8;--c-text:#1b2a28;--c-muted:#5a6865;--c-border:#ddd5c3;
+    --c-ok:#256a30;--c-ok-bg:#e3f1e0;
+    --serif:'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;
+    --sans:'Segoe UI',system-ui,-apple-system,Roboto,sans-serif;
+    --mono:ui-monospace,'Cascadia Mono',Consolas,'SF Mono',Menlo,monospace;
+    --radius:10px;
+    --shadow:0 1px 2px rgba(16,35,31,.05),0 10px 26px -14px rgba(16,35,31,.28);
+  }
+  @page{size:A4;margin:13mm}
+  *{box-sizing:border-box}
+  body{font-family:var(--sans);color:var(--c-text);font-size:12.5px;line-height:1.5;margin:0;background:var(--c-bg);padding:20px}
+  .hoja{max-width:760px;margin:0 auto;background:var(--c-surface);padding:28px 32px;border-radius:14px;box-shadow:var(--shadow);border:1px solid var(--c-border)}
+
+  .cab{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;border-bottom:2px solid var(--c-primary-dark);padding-bottom:14px}
+  .marca{display:flex;align-items:center;gap:11px}
+  .brand-mark{width:40px;height:40px;border-radius:9px;background:var(--c-primary-dark);color:#fff;font-family:var(--serif);font-weight:700;font-size:23px;display:grid;place-items:center;position:relative;flex:none}
+  .brand-mark::after{content:"";position:absolute;left:8px;right:8px;bottom:5px;height:3px;background:var(--c-acc);border-radius:2px}
+  .marca-nombre{font-family:var(--serif);font-weight:700;font-size:17px;color:var(--c-primary-dark);line-height:1.1}
+  .marca-tagline{font-size:9px;letter-spacing:.13em;text-transform:uppercase;color:var(--c-muted);font-weight:700;margin-top:3px}
+
+  .doc{text-align:right;min-width:190px}
+  .doc .etq{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--c-acc-ink);background:var(--c-acc-soft);padding:3px 10px;border-radius:999px;display:inline-block}
+  .doc h1{font-family:var(--serif);font-size:20px;margin:7px 0 2px;color:var(--c-primary-dark)}
+  .doc .folio{font-family:var(--mono);font-size:11px;color:var(--c-muted)}
+
+  h3.seccion{font-family:var(--serif);color:var(--c-primary-dark);font-size:13px;margin:18px 0 8px;display:flex;align-items:center;gap:8px}
+  h3.seccion::before{content:"";width:4px;height:15px;background:var(--c-acc);border-radius:2px}
+
+  table{width:100%;border-collapse:collapse;font-size:12px}
+  .datos td{padding:6px 8px;border-bottom:1px solid var(--c-border)}
+  .datos .lbl{color:var(--c-muted);font-size:10.5px;text-transform:uppercase;letter-spacing:.03em;width:26%;font-weight:700}
+  .datos tr:last-child td{border-bottom:none}
+  .items th,.items td{border:1px solid var(--c-border);padding:8px 10px;text-align:left}
+  .items th{background:var(--c-primary-soft);color:var(--c-primary-dark);font-family:var(--serif);font-weight:700;font-size:10.5px;text-transform:uppercase;letter-spacing:.02em}
+  .num{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums}
+
+  .totales-wrap{display:flex;justify-content:flex-end;margin-top:12px}
+  .totales{width:280px}
+  .totales td{border:none;padding:6px 4px;font-size:12px}
+  .totales tr:not(.gran) td{border-bottom:1px solid var(--c-border)}
+  .totales .gran td{background:var(--c-acc);color:var(--c-acc-ink);font-family:var(--serif);font-size:16px;font-weight:700;padding:10px 12px;border:none}
+  .totales .gran td:first-child{border-radius:8px 0 0 8px}
+  .totales .gran td:last-child{border-radius:0 8px 8px 0}
+
+  .nota{margin-top:16px;border:1px dashed var(--c-acc);border-radius:10px;padding:10px 14px;background:var(--c-acc-soft);font-size:11.5px}
+  .nota strong{color:var(--c-acc-ink)}
+
+  .firma{display:flex;justify-content:space-between;gap:18px;margin-top:46px;text-align:center;flex-wrap:wrap}
+  .firma>div{flex:1;min-width:200px;border-top:1px solid var(--c-text);padding-top:7px;font-size:11px}
+  .firma .fnombre{font-family:var(--serif);font-weight:700;color:var(--c-primary-dark)}
+  .firma code{display:block;margin-top:2px;font-family:var(--mono);color:var(--c-muted)}
+
+  .pie{margin-top:22px;font-size:9.5px;color:var(--c-muted);text-align:center;border-top:1px solid var(--c-border);padding-top:10px}
+  .pie code{font-family:var(--mono);color:var(--c-primary-dark)}
+
+  @media (max-width:640px){
+    body{padding:10px}
+    .hoja{padding:18px 16px;border-radius:12px}
+    .cab{flex-direction:column}
+    .doc{text-align:left}
+    .datos .lbl{width:40%}
+    .totales-wrap{justify-content:stretch}
+    .totales{width:100%}
+    .firma{flex-direction:column;align-items:center}
+  }
+  @media print{body{background:#fff;padding:0}.hoja{box-shadow:none;border:none;padding:0;max-width:none;border-radius:0}}
+</style>
+</head>
+<body>
+<div class="hoja">
+
+  <div class="cab">
+    <div class="marca">
+      <div class="brand-mark" aria-hidden="true">E</div>
+      <div>
+        <div class="marca-nombre">Restaurante Edison</div>
+        <div class="marca-tagline">Precios y gestión por canal</div>
+      </div>
+    </div>
+    <div class="doc">
+      <span class="etq">Recibo de venta</span>
+      <h1>Recibo</h1>
+      <div class="folio">N.º {{recibo_numero}} · {{fecha}}</div>
+    </div>
+  </div>
+
+  <h3 class="seccion">Datos del cliente</h3>
+  <table class="datos">
+    <tr><td class="lbl">Cliente</td><td><strong>{{cliente_nombre}}</strong></td></tr>
+    <tr><td class="lbl">Contacto</td><td>{{cliente_contacto}}</td></tr>
+    <tr><td class="lbl">Identificación</td><td>{{cliente_identificacion}}</td></tr>
+    <tr><td class="lbl">Canal / mesa</td><td>{{canal_mesa}}</td></tr>
+  </table>
+
+  <h3 class="seccion">Detalle de la venta</h3>
+  <table class="items">
+    <thead><tr><th>Producto</th><th class="num">Cant.</th><th class="num">P. Unit.</th><th class="num">Subtotal</th></tr></thead>
+    <tbody>
+      {{items}}
+    </tbody>
+  </table>
+
+  <div class="totales-wrap">
+    <table class="totales">
+      <tr><td>Forma de pago</td><td class="num">{{metodo_pago}}</td></tr>
+      <tr><td>Atendido por</td><td class="num">{{atendido_por}}</td></tr>
+      <tr class="gran"><td>TOTAL</td><td class="num">USD {{total}}</td></tr>
+    </table>
+  </div>
+
+  <div class="nota">
+    <strong>Nota:</strong> este recibo corresponde a una venta de mostrador y <strong>no constituye un comprobante tributario electrónico</strong>.
+  </div>
+
+  <div class="firma">
+    <div><span class="fnombre">{{emisor_nombre}}</span><br>Emisor<br><code>{{recibo_numero}}</code></div>
+    <div><span class="fnombre">Recibí conforme</span><br>{{cliente_contacto}}<br><code>{{fecha}}</code></div>
+  </div>
+
+  <div class="pie">Restaurante Edison · Precios y gestión por canal · Quito, Ecuador · Recibo <code>{{recibo_numero}}</code></div>
+
+</div>
+</body>
+</html>

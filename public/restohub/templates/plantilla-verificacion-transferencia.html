@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verificación de transferencia · Restaurante Edison</title>
+<!-- Plantilla imprimible: Verificación de transferencia bancaria (no tributario). Marcadores entre dobles llaves; {{items}} opcional. -->
+<style>
+  :root{--p:#1f9d94;--pd:#0b5d5b;--ps:#dcefe9;--a:#e8a33d;--as:#fbeccb;--ai:#6b4208;--bg:#f3eee2;--sf:#fffdf8;--tx:#1b2a28;--mu:#5a6865;--bd:#ddd5c3;--ser:'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;--san:'Segoe UI',system-ui,-apple-system,Roboto,sans-serif;--mono:ui-monospace,'Cascadia Mono',Consolas,monospace;--sh:0 1px 2px rgba(16,35,31,.05),0 10px 26px -14px rgba(16,35,31,.28)}
+  @page{size:A4;margin:13mm}*{box-sizing:border-box}
+  body{font-family:var(--san);color:var(--tx);font-size:12px;line-height:1.5;margin:0;background:var(--bg);padding:20px}
+  .hoja{max-width:760px;margin:0 auto;background:var(--sf);padding:28px 32px;border-radius:14px;box-shadow:var(--sh);border:1px solid var(--bd)}
+  .cab{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;border-bottom:2px solid var(--pd);padding-bottom:14px}
+  .marca{display:flex;align-items:center;gap:11px}
+  .bm{width:40px;height:40px;border-radius:9px;background:var(--pd);color:#fff;font-family:var(--ser);font-weight:700;font-size:23px;display:grid;place-items:center;position:relative;flex:none}
+  .bm::after{content:"";position:absolute;left:8px;right:8px;bottom:5px;height:3px;background:var(--a);border-radius:2px}
+  .mn{font-family:var(--ser);font-weight:700;font-size:17px;color:var(--pd);line-height:1.1}
+  .mt{font-size:9px;letter-spacing:.13em;text-transform:uppercase;color:var(--mu);font-weight:700;margin-top:3px}
+  .doc{text-align:right;min-width:190px}
+  .etq{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--ai);background:var(--as);padding:3px 10px;border-radius:999px;display:inline-block}
+  .doc h1{font-family:var(--ser);font-size:19px;margin:7px 0 2px;color:var(--pd)}
+  .folio{font-family:var(--mono);font-size:11px;color:var(--mu)}
+  h3{font-family:var(--ser);color:var(--pd);font-size:13px;margin:18px 0 8px;display:flex;align-items:center;gap:8px}
+  h3::before{content:"";width:4px;height:15px;background:var(--a);border-radius:2px}
+  table{width:100%;border-collapse:collapse;font-size:12px}
+  .datos td{padding:6px 8px;border-bottom:1px solid var(--bd)}.datos .lbl{color:var(--mu);font-size:10.5px;text-transform:uppercase;letter-spacing:.03em;width:28%;font-weight:700}.datos tr:last-child td{border-bottom:none}
+  .borde{border:1px solid var(--bd);border-radius:10px;padding:10px 14px;margin-top:6px;background:var(--ps)}
+  .fila{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.fila>div{flex:1;min-width:150px}
+  .k{color:var(--mu);font-size:10.5px;font-weight:700}
+  .monto{font-family:var(--ser);font-size:26px;font-weight:700;color:var(--pd);margin-top:4px}
+  .nota{margin-top:16px;border:1px dashed var(--a);border-radius:10px;padding:10px 14px;background:var(--as);font-size:11.5px}.nota strong{color:var(--ai)}
+  .firma{display:flex;justify-content:space-between;gap:18px;margin-top:48px;text-align:center;flex-wrap:wrap}
+  .firma>div{flex:1;min-width:200px;border-top:1px solid var(--tx);padding-top:7px;font-size:11px}
+  .fn{font-family:var(--ser);font-weight:700;color:var(--pd)}
+  .pie{margin-top:20px;font-size:9.5px;color:var(--mu);text-align:center;border-top:1px solid var(--bd);padding-top:10px}
+  .pie code{font-family:var(--mono);color:var(--pd)}
+  @media(max-width:640px){body{padding:10px}.hoja{padding:18px 16px;border-radius:12px}.cab{flex-direction:column}.doc{text-align:left}.datos .lbl{width:40%}.firma{flex-direction:column;align-items:center}}
+  @media print{body{background:#fff;padding:0}.hoja{box-shadow:none;border:none;padding:0;max-width:none;border-radius:0}}
+</style>
+</head>
+<body>
+<div class="hoja">
+  <div class="cab">
+    <div class="marca">
+      <div class="bm" aria-hidden="true">E</div>
+      <div><div class="mn">Restaurante Edison</div><div class="mt">Precios y gestión por canal</div></div>
+    </div>
+    <div class="doc">
+      <span class="etq">Verificación de transferencia</span>
+      <h1>Verificación de pago</h1>
+      <div class="folio">N.º {{verif_numero}} · {{fecha}}</div>
+    </div>
+  </div>
+
+  <h3>Datos del pago</h3>
+  <table class="datos">
+    <tr><td class="lbl">Cliente</td><td><strong>{{cliente_nombre}}</strong></td></tr>
+    <tr><td class="lbl">Concepto</td><td>{{concepto}}</td></tr>
+    <tr><td class="lbl">Banco origen</td><td>{{banco_origen}}</td></tr>
+    <tr><td class="lbl">Cuenta origen</td><td>{{cuenta_origen}}</td></tr>
+    <tr><td class="lbl">Banco destino</td><td>{{banco_destino}}</td></tr>
+    <tr><td class="lbl">Cuenta destino</td><td>{{cuenta_destino}}</td></tr>
+    <tr><td class="lbl">Referencia</td><td>{{referencia}}</td></tr>
+    <tr><td class="lbl">Fecha y hora</td><td>{{fecha_hora}}</td></tr>
+  </table>
+
+  <h3>Monto verificado</h3>
+  <div class="borde fila">
+    <div><span class="k">Monto</span><div class="monto">USD {{monto}}</div></div>
+    <div><span class="k">Estado</span><div>{{estado}}</div></div>
+    <div><span class="k">Verificado por</span><div>{{verificado_por}}</div></div>
+    <div><span class="k">Autorización banco</span><div>{{autorizacion_banco}}</div></div>
+  </div>
+
+  <div class="nota">
+    <strong>Nota:</strong> esta verificación confirma la acreditación de la transferencia. <strong>No reemplaza al comprobante tributario</strong> emitido por el banco.
+  </div>
+
+  <div class="firma">
+    <div><span class="fn">{{emisor_nombre}}</span><br>Emisor</div>
+    <div><span class="fn">Verificado por</span><br>{{verificado_por}}</div>
+  </div>
+  <div class="pie">Restaurante Edison · Quito, Ecuador · Verificación <code>{{verif_numero}}</code></div>
+</div>
+</body>
+</html>

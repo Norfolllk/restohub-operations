@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solicitud de pedido · Restaurante Edison</title>
+<!--
+  Plantilla imprimible: Solicitud / requerimiento de pedido (documento interno, no tributario).
+  Estilo: tokens exactos de Restaurante Edison (papel cálido + teal #0b5d5b + dorado #e8a33d).
+  Marcadores entre dobles llaves: un generador los rellena. Las filas de ítems se repiten en {{items}}.
+  Abre en el navegador y usa «Imprimir → Guardar como PDF» (A4). Sin fuentes externas.
+-->
+<style>
+  :root{
+    --c-primary:#1f9d94;--c-primary-dark:#0b5d5b;--c-primary-soft:#dcefe9;
+    --c-acc:#e8a33d;--c-acc-soft:#fbeccb;--c-acc-ink:#6b4208;
+    --c-bg:#f3eee2;--c-surface:#fffdf8;--c-text:#1b2a28;--c-muted:#5a6865;--c-border:#ddd5c3;
+    --c-ok:#256a30;--c-ok-bg:#e3f1e0;
+    --serif:'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;
+    --sans:'Segoe UI',system-ui,-apple-system,Roboto,sans-serif;
+    --mono:ui-monospace,'Cascadia Mono',Consolas,'SF Mono',Menlo,monospace;
+    --radius:10px;
+    --shadow:0 1px 2px rgba(16,35,31,.05),0 10px 26px -14px rgba(16,35,31,.28);
+  }
+  @page{size:A4;margin:12mm}
+  *{box-sizing:border-box}
+  body{font-family:var(--sans);color:var(--c-text);font-size:12px;line-height:1.5;margin:0;background:var(--c-bg);padding:20px}
+  .hoja{max-width:800px;margin:0 auto;background:var(--c-surface);padding:26px 30px;border-radius:14px;box-shadow:var(--shadow);border:1px solid var(--c-border)}
+
+  .cab{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;border-bottom:2px solid var(--c-primary-dark);padding-bottom:14px}
+  .marca{display:flex;align-items:center;gap:11px}
+  .brand-mark{width:38px;height:38px;border-radius:9px;background:var(--c-primary-dark);color:#fff;font-family:var(--serif);font-weight:700;font-size:22px;display:grid;place-items:center;position:relative;flex:none}
+  .brand-mark::after{content:"";position:absolute;left:8px;right:8px;bottom:5px;height:3px;background:var(--c-acc);border-radius:2px}
+  .marca-nombre{font-family:var(--serif);font-weight:700;font-size:16px;color:var(--c-primary-dark);line-height:1.1}
+  .marca-tagline{font-size:8.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--c-muted);font-weight:700;margin-top:3px}
+
+  .doc{text-align:right;min-width:200px}
+  .doc .etq{font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--c-acc-ink);background:var(--c-acc-soft);padding:3px 9px;border-radius:999px;display:inline-block}
+  .doc h1{font-family:var(--serif);font-size:20px;margin:7px 0 2px;color:var(--c-primary-dark)}
+  .doc .folio{font-family:var(--mono);font-size:11px;color:var(--c-muted)}
+  .doc .meta{font-size:10.5px;color:var(--c-muted);margin-top:2px}
+
+  h3.seccion{font-family:var(--serif);color:var(--c-primary-dark);font-size:12.5px;margin:16px 0 7px;display:flex;align-items:center;gap:8px}
+  h3.seccion::before{content:"";width:4px;height:14px;background:var(--c-acc);border-radius:2px}
+
+  table{width:100%;border-collapse:collapse;font-size:11.5px}
+  .datos td{padding:6px 8px;border-bottom:1px solid var(--c-border)}
+  .datos .lbl{color:var(--c-muted);font-size:10.5px;text-transform:uppercase;letter-spacing:.03em;width:26%;font-weight:700}
+  .datos tr:last-child td{border-bottom:none}
+  .items th,.items td{border:1px solid var(--c-border);padding:7px 9px;text-align:left;vertical-align:top}
+  .items th{background:var(--c-primary-soft);color:var(--c-primary-dark);font-family:var(--serif);font-weight:700;font-size:10.5px;text-transform:uppercase;letter-spacing:.02em}
+  .num{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums}
+
+  .borde{border:1px solid var(--c-border);border-radius:10px;padding:10px 14px;margin-top:6px;background:var(--c-primary-soft)}
+  .fila{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .fila>div{flex:1;min-width:160px}
+  .k{color:var(--c-muted);font-size:10.5px;font-weight:700}
+  .justifica{background:var(--c-acc-soft);border:1px dashed var(--c-acc);border-radius:10px;padding:10px 14px;margin-top:6px}
+
+  .firma{display:flex;justify-content:space-between;gap:16px;margin-top:48px;text-align:center;flex-wrap:wrap}
+  .firma>div{flex:1;min-width:160px;border-top:1px solid var(--c-text);padding-top:7px;font-size:11px}
+  .firma .fnombre{font-family:var(--serif);font-weight:700;color:var(--c-primary-dark)}
+
+  .pie{margin-top:20px;font-size:9.5px;color:var(--c-muted);text-align:center;border-top:1px solid var(--c-border);padding-top:10px}
+  .pie code{font-family:var(--mono);color:var(--c-primary-dark)}
+
+  @media (max-width:640px){
+    body{padding:10px}
+    .hoja{padding:16px;border-radius:12px}
+    .cab{flex-direction:column}
+    .doc{text-align:left}
+    .datos .lbl{width:40%}
+    .firma{flex-direction:column;align-items:center}
+  }
+  @media print{body{background:#fff;padding:0}.hoja{box-shadow:none;border:none;padding:0;max-width:none;border-radius:0}}
+</style>
+</head>
+<body>
+<div class="hoja">
+
+  <div class="cab">
+    <div class="marca">
+      <div class="brand-mark" aria-hidden="true">E</div>
+      <div>
+        <div class="marca-nombre">Restaurante Edison</div>
+        <div class="marca-tagline">Precios y gestión por canal</div>
+      </div>
+    </div>
+    <div class="doc">
+      <span class="etq">Solicitud de pedido</span>
+      <h1>Solicitud</h1>
+      <div class="folio">N.º {{solicitud_numero}} · {{fecha}}</div>
+      <div class="meta">Prioridad: {{prioridad}}</div>
+    </div>
+  </div>
+
+  <h3 class="seccion">Solicitante</h3>
+  <table class="datos">
+    <tr><td class="lbl">Nombre</td><td><strong>{{solicitante_nombre}}</strong></td></tr>
+    <tr><td class="lbl">Área / cargo</td><td>{{solicitante_area}}</td></tr>
+    <tr><td class="lbl">Teléfono</td><td>{{solicitante_telefono}}</td></tr>
+    <tr><td class="lbl">Fecha requerida</td><td>{{fecha_requerida}}</td></tr>
+    <tr><td class="lbl">Proveedor sugerido</td><td>{{proveedor_sugerido}}</td></tr>
+  </table>
+
+  <h3 class="seccion">Detalle solicitado</h3>
+  <table class="items">
+    <thead><tr><th style="width:9%">Cód.</th><th>Insumo / descripción</th><th class="num">Cantidad</th><th style="width:14%">Unidad</th><th>Observación</th></tr></thead>
+    <tbody>
+      {{items}}
+    </tbody>
+  </table>
+
+  <h3 class="seccion">Justificación</h3>
+  <div class="justifica">{{justificacion}}</div>
+
+  <div class="firma">
+    <div><span class="fnombre">{{solicitante_nombre}}</span><br>Solicita</div>
+    <div><span class="fnombre">{{revisa_por}}</span><br>Revisa</div>
+    <div><span class="fnombre">{{aprueba_por}}</span><br>Aprueba</div>
+  </div>
+
+  <div class="pie">Restaurante Edison · Uso interno · Solicitud <code>{{solicitud_numero}}</code></div>
+
+</div>
+</body>
+</html>

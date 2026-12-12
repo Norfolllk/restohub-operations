@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recepción de materia prima · Restaurante Edison</title>
+<!-- Plantilla imprimible: Recepción de materia prima / insumos con control de calidad (no tributario). {{items}} = insumos. -->
+<style>
+  :root{--p:#1f9d94;--pd:#0b5d5b;--ps:#dcefe9;--a:#e8a33d;--as:#fbeccb;--ai:#6b4208;--bg:#f3eee2;--sf:#fffdf8;--tx:#1b2a28;--mu:#5a6865;--bd:#ddd5c3;--ser:'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;--san:'Segoe UI',system-ui,-apple-system,Roboto,sans-serif;--mono:ui-monospace,'Cascadia Mono',Consolas,monospace;--sh:0 1px 2px rgba(16,35,31,.05),0 10px 26px -14px rgba(16,35,31,.28)}
+  @page{size:A4;margin:12mm}*{box-sizing:border-box}
+  body{font-family:var(--san);color:var(--tx);font-size:12px;line-height:1.5;margin:0;background:var(--bg);padding:20px}
+  .hoja{max-width:800px;margin:0 auto;background:var(--sf);padding:26px 30px;border-radius:14px;box-shadow:var(--sh);border:1px solid var(--bd)}
+  .cab{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;border-bottom:2px solid var(--pd);padding-bottom:14px}
+  .marca{display:flex;align-items:center;gap:11px}
+  .bm{width:38px;height:38px;border-radius:9px;background:var(--pd);color:#fff;font-family:var(--ser);font-weight:700;font-size:22px;display:grid;place-items:center;position:relative;flex:none}
+  .bm::after{content:"";position:absolute;left:8px;right:8px;bottom:5px;height:3px;background:var(--a);border-radius:2px}
+  .mn{font-family:var(--ser);font-weight:700;font-size:16px;color:var(--pd);line-height:1.1}
+  .mt{font-size:8.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--mu);font-weight:700;margin-top:3px}
+  .doc{text-align:right;min-width:210px}
+  .etq{font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ai);background:var(--as);padding:3px 9px;border-radius:999px;display:inline-block}
+  .doc h1{font-family:var(--ser);font-size:17px;margin:7px 0 2px;color:var(--pd)}
+  .folio{font-family:var(--mono);font-size:11px;color:var(--mu)}
+  h3{font-family:var(--ser);color:var(--pd);font-size:12.5px;margin:15px 0 7px;display:flex;align-items:center;gap:8px}
+  h3::before{content:"";width:4px;height:14px;background:var(--a);border-radius:2px}
+  table{width:100%;border-collapse:collapse;font-size:11.5px}
+  .datos td{padding:6px 8px;border-bottom:1px solid var(--bd)}.datos .lbl{color:var(--mu);font-size:10.5px;text-transform:uppercase;letter-spacing:.03em;width:26%;font-weight:700}.datos tr:last-child td{border-bottom:none}
+  .items th,.items td{border:1px solid var(--bd);padding:7px 9px;text-align:left;vertical-align:top}
+  .items th{background:var(--ps);color:var(--pd);font-family:var(--ser);font-weight:700;font-size:10.5px;text-transform:uppercase;letter-spacing:.02em}
+  .num{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums}
+  .borde{border:1px solid var(--bd);border-radius:10px;padding:10px 14px;margin-top:6px;background:var(--ps)}
+  .fila{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.fila>div{flex:1;min-width:150px}
+  .k{color:var(--mu);font-size:10.5px;font-weight:700}
+  .justifica{background:var(--as);border:1px dashed var(--a);border-radius:10px;padding:10px 14px;margin-top:6px}
+  .firma{display:flex;justify-content:space-between;gap:16px;margin-top:44px;text-align:center;flex-wrap:wrap}
+  .firma>div{flex:1;min-width:170px;border-top:1px solid var(--tx);padding-top:7px;font-size:11px}
+  .fn{font-family:var(--ser);font-weight:700;color:var(--pd)}
+  .pie{margin-top:20px;font-size:9.5px;color:var(--mu);text-align:center;border-top:1px solid var(--bd);padding-top:10px}
+  .pie code{font-family:var(--mono);color:var(--pd)}
+  @media(max-width:640px){body{padding:10px}.hoja{padding:16px;border-radius:12px}.cab{flex-direction:column}.doc{text-align:left}.datos .lbl{width:40%}.firma{flex-direction:column;align-items:center}}
+  @media print{body{background:#fff;padding:0}.hoja{box-shadow:none;border:none;padding:0;max-width:none;border-radius:0}}
+</style>
+</head>
+<body>
+<div class="hoja">
+  <div class="cab">
+    <div class="marca"><div class="bm" aria-hidden="true">E</div><div><div class="mn">Restaurante Edison</div><div class="mt">Precios y gestión por canal</div></div></div>
+    <div class="doc">
+      <span class="etq">Recepción de materia prima</span>
+      <h1>Recepción de insumos</h1>
+      <div class="folio">N.º {{recepcion_numero}} · {{fecha}}</div>
+    </div>
+  </div>
+
+  <h3>Datos de la recepción</h3>
+  <table class="datos">
+    <tr><td class="lbl">Proveedor</td><td><strong>{{proveedor_nombre}}</strong></td></tr>
+    <tr><td class="lbl">RUC</td><td>{{proveedor_ruc}}</td></tr>
+    <tr><td class="lbl">Comprobante / guía</td><td>{{comprobante}}</td></tr>
+    <tr><td class="lbl">Recibido por</td><td>{{recibido_por}}</td></tr>
+    <tr><td class="lbl">Bodega</td><td>{{bodega}}</td></tr>
+  </table>
+
+  <h3>Insumos recibidos</h3>
+  <table class="items">
+    <thead><tr><th style="width:9%">Cód.</th><th>Insumo</th><th class="num">Cant.</th><th style="width:11%">Unidad</th><th>Lote</th><th>Vence</th><th>Calidad</th></tr></thead>
+    <tbody>{{items}}</tbody>
+  </table>
+
+  <h3>Control de calidad</h3>
+  <div class="borde fila">
+    <div><span class="k">Temperatura de recepción:</span> {{temperatura}}</div>
+    <div><span class="k">Cumple especificación:</span> {{cumple_especificacion}}</div>
+    <div><span class="k">Responsable de calidad:</span> {{responsable_calidad}}</div>
+  </div>
+
+  <h3>Observaciones</h3>
+  <div class="justifica">{{observaciones}}</div>
+
+  <div class="firma">
+    <div><span class="fn">{{proveedor_nombre}}</span><br>Entrega</div>
+    <div><span class="fn">{{recibido_por}}</span><br>Recibe (bodega)</div>
+    <div><span class="fn">{{responsable_calidad}}</span><br>Control de calidad</div>
+  </div>
+  <div class="pie">Restaurante Edison · Quito, Ecuador · Recepción <code>{{recepcion_numero}}</code></div>
+</div>
+</body>
+</html>

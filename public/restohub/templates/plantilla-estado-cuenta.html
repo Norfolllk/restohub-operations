@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estado de cuenta · Restaurante Edison</title>
+<!-- Plantilla imprimible: Estado de cuenta / cuentas por cobrar (no tributario). {{items}} = movimientos. -->
+<style>
+  :root{--p:#1f9d94;--pd:#0b5d5b;--ps:#dcefe9;--a:#e8a33d;--as:#fbeccb;--ai:#6b4208;--bg:#f3eee2;--sf:#fffdf8;--tx:#1b2a28;--mu:#5a6865;--bd:#ddd5c3;--ser:'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;--san:'Segoe UI',system-ui,-apple-system,Roboto,sans-serif;--mono:ui-monospace,'Cascadia Mono',Consolas,monospace;--sh:0 1px 2px rgba(16,35,31,.05),0 10px 26px -14px rgba(16,35,31,.28)}
+  @page{size:A4;margin:12mm}*{box-sizing:border-box}
+  body{font-family:var(--san);color:var(--tx);font-size:12px;line-height:1.5;margin:0;background:var(--bg);padding:20px}
+  .hoja{max-width:800px;margin:0 auto;background:var(--sf);padding:26px 30px;border-radius:14px;box-shadow:var(--sh);border:1px solid var(--bd)}
+  .cab{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;border-bottom:2px solid var(--pd);padding-bottom:14px}
+  .marca{display:flex;align-items:center;gap:11px}
+  .bm{width:38px;height:38px;border-radius:9px;background:var(--pd);color:#fff;font-family:var(--ser);font-weight:700;font-size:22px;display:grid;place-items:center;position:relative;flex:none}
+  .bm::after{content:"";position:absolute;left:8px;right:8px;bottom:5px;height:3px;background:var(--a);border-radius:2px}
+  .mn{font-family:var(--ser);font-weight:700;font-size:16px;color:var(--pd);line-height:1.1}
+  .mt{font-size:8.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--mu);font-weight:700;margin-top:3px}
+  .doc{text-align:right;min-width:200px}
+  .etq{font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ai);background:var(--as);padding:3px 9px;border-radius:999px;display:inline-block}
+  .doc h1{font-family:var(--ser);font-size:19px;margin:7px 0 2px;color:var(--pd)}
+  .folio{font-family:var(--mono);font-size:11px;color:var(--mu)}
+  h3{font-family:var(--ser);color:var(--pd);font-size:12.5px;margin:15px 0 7px;display:flex;align-items:center;gap:8px}
+  h3::before{content:"";width:4px;height:14px;background:var(--a);border-radius:2px}
+  table{width:100%;border-collapse:collapse;font-size:11.5px}
+  .datos td{padding:6px 8px;border-bottom:1px solid var(--bd)}.datos .lbl{color:var(--mu);font-size:10.5px;text-transform:uppercase;letter-spacing:.03em;width:24%;font-weight:700}.datos tr:last-child td{border-bottom:none}
+  .items th,.items td{border:1px solid var(--bd);padding:7px 9px;text-align:left}
+  .items th{background:var(--ps);color:var(--pd);font-family:var(--ser);font-weight:700;font-size:10.5px;text-transform:uppercase;letter-spacing:.02em}
+  .num{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums}
+  .totwrap{display:flex;justify-content:flex-end;margin-top:12px}.tot{width:300px}
+  .tot td{border:none;padding:6px 4px;font-size:11.5px}.tot tr:not(.gran) td{border-bottom:1px solid var(--bd)}
+  .tot .gran td{background:var(--a);color:var(--ai);font-family:var(--ser);font-size:16px;font-weight:700;padding:10px 12px;border:none}
+  .tot .gran td:first-child{border-radius:8px 0 0 8px}.tot .gran td:last-child{border-radius:0 8px 8px 0}
+  .nota{margin-top:16px;border:1px dashed var(--a);border-radius:10px;padding:10px 14px;background:var(--as);font-size:11.5px}.nota strong{color:var(--ai)}
+  .pie{margin-top:20px;font-size:9.5px;color:var(--mu);text-align:center;border-top:1px solid var(--bd);padding-top:10px}
+  .pie code{font-family:var(--mono);color:var(--pd)}
+  @media(max-width:640px){body{padding:10px}.hoja{padding:16px;border-radius:12px}.cab{flex-direction:column}.doc{text-align:left}.datos .lbl{width:40%}.totwrap{justify-content:stretch}.tot{width:100%}}
+  @media print{body{background:#fff;padding:0}.hoja{box-shadow:none;border:none;padding:0;max-width:none;border-radius:0}}
+</style>
+</head>
+<body>
+<div class="hoja">
+  <div class="cab">
+    <div class="marca"><div class="bm" aria-hidden="true">E</div><div><div class="mn">Restaurante Edison</div><div class="mt">Precios y gestión por canal</div></div></div>
+    <div class="doc">
+      <span class="etq">Estado de cuenta</span>
+      <h1>Estado de cuenta</h1>
+      <div class="folio">Cliente N.º {{cliente_id}} · {{fecha}}</div>
+    </div>
+  </div>
+
+  <h3>Cliente</h3>
+  <table class="datos">
+    <tr><td class="lbl">Nombre</td><td><strong>{{cliente_nombre}}</strong></td></tr>
+    <tr><td class="lbl">Identificación</td><td>{{cliente_identificacion}}</td></tr>
+    <tr><td class="lbl">Contacto</td><td>{{cliente_contacto}}</td></tr>
+    <tr><td class="lbl">Correo</td><td>{{cliente_correo}}</td></tr>
+    <tr><td class="lbl">Período</td><td>{{periodo}}</td></tr>
+  </table>
+
+  <h3>Movimientos</h3>
+  <table class="items">
+    <thead><tr><th>Fecha</th><th>Documento</th><th>Concepto</th><th class="num">Débito</th><th class="num">Crédito</th><th class="num">Saldo</th></tr></thead>
+    <tbody>{{items}}</tbody>
+  </table>
+
+  <div class="totwrap">
+    <table class="tot">
+      <tr><td>Total facturado</td><td class="num">{{total_facturado}}</td></tr>
+      <tr><td>Total pagado</td><td class="num">{{total_pagado}}</td></tr>
+      <tr class="gran"><td>SALDO</td><td class="num">USD {{saldo}}</td></tr>
+    </table>
+  </div>
+
+  <div class="nota"><strong>Nota:</strong> este estado de cuenta es informativo y <strong>no constituye un comprobante tributario</strong>.</div>
+  <div class="pie">Restaurante Edison · Quito, Ecuador · Estado de cuenta de <code>{{cliente_nombre}}</code></div>
+</div>
+</body>
+</html>
