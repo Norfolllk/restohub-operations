@@ -28,3 +28,6 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## RestoHub
+- Fase A: el prototipo de referencia se sirve íntegro desde public/restohub/ (index.html + estilos.css + 3 JS por módulo) dentro de un iframe en src/routes/index.tsx. Why: replica exacta sin reescribir ~650 KB de lógica; se migrará a componentes React módulo a módulo.
