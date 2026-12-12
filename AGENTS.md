@@ -31,3 +31,4 @@ use the editor.
 
 ## RestoHub
 - Fase A: el prototipo de referencia se sirve íntegro desde public/restohub/ (index.html + estilos.css + 3 JS por módulo) dentro de un iframe en src/routes/index.tsx. Why: replica exacta sin reescribir ~650 KB de lógica; se migrará a componentes React módulo a módulo.
+- Tiempo real Fase A: public/restohub/04-tiempo-real.js sincroniza S entre pestañas con BroadcastChannel (envuelve render). Why: portales conectados sin base de datos; en Fase B lo reemplaza la base de datos.
