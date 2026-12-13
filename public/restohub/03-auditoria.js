@@ -106,7 +106,7 @@ function aFlush() {
   AUD.base = cur;
 }
 /* ---- pantallas ---- */
-const aRef = (a, scope) => a.ref || (scope === 'rest' ? A_REF[a.entidad] : A_REF_P[a.entidad]) || null;
+const aRef = (a, scope) => a.ref && scope !== 'cli' ? a.ref : (scope === 'cli' ? A_REF_C[a.entidad] : scope === 'rest' ? A_REF[a.entidad] : A_REF_P[a.entidad]) || null;
 const aSevBadge = s => badge(A_SEV[s || 'info'][0], A_SEV[s || 'info'][1]);
 const aDia = d => ymd(d);
 function aDetalle(a, scope) {
@@ -118,11 +118,11 @@ function aDetalle(a, scope) {
 }
 function aActividad(scope, opt) {
   opt = opt || {}; const rg = { d: '', h: '' };
-  const base = () => (scope === 'rest' ? S.audit : S.pAudit).filter(a => (!opt.ents || opt.ents.includes(a.entidad)) && (!opt.orig || opt.orig.includes(a.origen)));
+  const base = () => (scope === 'rest' ? S.audit : scope === 'cli' ? aLogCli() : S.pAudit).filter(a => (!opt.ents || opt.ents.includes(a.entidad)) && (!opt.orig || opt.orig.includes(a.origen)) && (!opt.pred || opt.pred(a)));
   const rows = () => base().filter(a => (!rg.d || aDia(a.fecha) >= rg.d) && (!rg.h || aDia(a.fecha) <= rg.h));
   const uniq = f => [...new Set(base().map(f))].filter(Boolean).sort((x, y) => String(x).localeCompare(String(y), 'es'));
   const filters = [{ id: 'u', label: 'Usuario', options: () => uniq(a => a.usuario).map(v => ({ value: v, label: v })), match: (a, v) => a.usuario === v }];
-  if (scope === 'portal') filters.push({ id: 'o', label: 'Origen', options: () => uniq(a => a.origen).map(v => ({ value: v, label: v })), match: (a, v) => a.origen === v });
+  if (scope !== 'rest') filters.push({ id: 'o', label: 'Origen', options: () => uniq(a => a.origen).map(v => ({ value: v, label: v })), match: (a, v) => a.origen === v });
   filters.push({ id: 'e', label: 'Módulo', options: () => uniq(a => a.entidad).map(v => ({ value: v, label: A_LABEL[v] || v })), match: (a, v) => a.entidad === v },
     { id: 'a', label: 'Acción', options: () => uniq(a => a.accion).map(v => ({ value: v, label: A_ACC[v] || v })), match: (a, v) => a.accion === v },
     { id: 's', label: 'Severidad', options: () => ['crit', 'warn', 'info'].map(v => ({ value: v, label: A_SEV[v][0] })), match: (a, v) => (a.sev || 'info') === v });
@@ -130,13 +130,13 @@ function aActividad(scope, opt) {
   const csv = () => csvOut('auditoria.csv', ['N.º', 'Fecha', 'Usuario', 'Rol', 'Origen', 'Módulo', 'Acción', 'Severidad', 'Detalle', 'Huella'], g.data().map(a => [a.id, fdt(a.fecha), a.usuario, a.rol, a.origen, A_LABEL[a.entidad] || a.entidad, A_ACC[a.accion] || a.accion, A_SEV[a.sev || 'info'][0], a.detalle, a.hash]));
   g = gridTable({ label: 'Registro de auditoría', search: a => [a.detalle, a.entidad, a.usuario, a.accion, a.origen].join(' '), filters, rows, size: 10,
     tools: [dt('ad_d', 'Desde', 'd'), dt('ad_h', 'Hasta', 'h'), h('div', { class: 'field' }, h('label', { text: ' ', style: 'visibility:hidden' }), h('button', { class: 'btn', type: 'button', onclick: csv }, ic('download'), 'Exportar CSV'))],
-    cols: [{ t: 'Fecha', get: a => fdt(a.fecha), sort: a => +a.fecha, cls: 'nowrap' }, { t: 'Usuario', render: a => h('span', null, h('b', { text: a.usuario }), h('small', { class: 'muted', style: 'display:block', text: scope === 'portal' ? a.origen : (a.rol && a.rol !== '—' ? (ROLNAME[a.rol] || a.rol) : '') })), get: a => a.usuario, sort: a => a.usuario },
+    cols: [{ t: 'Fecha', get: a => fdt(a.fecha), sort: a => +a.fecha, cls: 'nowrap' }, { t: 'Usuario', render: a => h('span', null, h('b', { text: a.usuario }), h('small', { class: 'muted', style: 'display:block', text: scope === 'rest' ? (a.rol && a.rol !== '—' ? (ROLNAME[a.rol] || a.rol) : '') : (scope === 'cli' && a.rol && a.rol !== '—' ? (ROLNAME[a.rol] || a.rol) : a.origen) })), get: a => a.usuario, sort: a => a.usuario },
       { t: 'Módulo', render: a => h('span', null, badge(A_LABEL[a.entidad] || a.entidad, 'info'), h('small', { class: 'muted', style: 'display:block;margin-top:2px', text: A_ACC[a.accion] || a.accion })), get: a => a.entidad }, { t: 'Detalle', get: a => a.detalle, cls: 'wrap' }, { t: 'Nivel', render: a => aSevBadge(a.sev), get: a => a.sev }, { t: '', render: a => actBtn('eye', 'Ver registro #' + a.id, () => aDetalle(a, scope)) }] });
   return h('div', null, h('p', { class: 'muted', style: 'margin-top:0', text: opt.help || 'Cada fila muestra quién, qué cambió y cuándo. Usa los filtros o el buscador; abre un registro para ver el antes → después y la huella.' }), g.el);
 }
 function aBarras(items, max) { return h('div', { style: 'display:grid;gap:8px' }, ...items.map(([t, n]) => h('div', { style: 'display:grid;grid-template-columns:150px 1fr 38px;gap:10px;align-items:center' }, h('span', { text: t, style: 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap' }), h('div', { style: 'background:var(--c-primary-soft);border-radius:999px;height:12px;overflow:hidden' }, h('div', { style: `width:${Math.max(4, Math.round(n / max * 100))}%;height:100%;background:linear-gradient(90deg,var(--c-primary),var(--c-acc));border-radius:999px` })), h('b', { text: String(n), style: 'text-align:right' })))); }
 function aResumen(scope) {
-  const log = scope === 'rest' ? S.audit : S.pAudit, d7 = Date.now() - 7 * 864e5, r7 = log.filter(a => +a.fecha >= d7);
+  const log = scope === 'rest' ? S.audit : scope === 'cli' ? aLogCli() : S.pAudit, d7 = Date.now() - 7 * 864e5, r7 = log.filter(a => +a.fecha >= d7);
   const fall = r7.filter(a => a.entidad === 'seguridad').length, crit = r7.filter(a => a.sev === 'crit').length, us = new Set(r7.map(a => a.usuario)).size;
   const cnt = f => { const m = {}; r7.forEach(a => { const k = f(a); m[k] = (m[k] || 0) + 1; }); return Object.entries(m).sort((x, y) => y[1] - x[1]); };
   const dias = [...Array(7)].map((_, i) => { const d = new Date(Date.now() - (6 - i) * 864e5), k = aDia(d); return [d.toLocaleDateString('es-EC', { weekday: 'short', day: 'numeric' }), log.filter(a => aDia(a.fecha) === k).length]; });
@@ -209,3 +209,39 @@ AUD.base = aSnap(); AUD.seeding = false;
 ['click', 'change', 'submit', 'keydown'].forEach(ev => document.addEventListener(ev, () => { AUD.actor = S.user || null; setTimeout(aFlush, 150); setTimeout(aFlush, 900); }, true));
 setInterval(aFlush, 2000);
 
+/* =====================================================================
+   Gerencia · Auditoría
+   Solo lectura. Reúne lo que le importa al titular de la licencia:
+   · lo que hace el equipo del restaurante (administrador y operador),
+   · lo que hace la propia Gerencia,
+   · lo que pasa con su licencia, pagos y soporte,
+   · accesos y seguridad.
+   Usa el mismo registro encadenado del resto del sistema (no guarda nada propio).
+   ===================================================================== */
+const A_REF_C = { licencia: 'c_licencia', pago: 'c_pagos', plan: 'c_planes', usuario: 'c_usuarios', soporte: 'c_soporte', precio: 'c_precios', perfil: 'c_perfil', documento: 'c_docs' };
+const aRelCli = a => { const c = cliActual() || {}; return !!a && (a.usuario === 'cliente' || a.rol === 'cliente' || a.origen === 'Cliente' || !!(c.nombre && a.detalle && String(a.detalle).indexOf(c.nombre) >= 0)); };
+/** Registro que ve la Gerencia: todo el del restaurante + lo suyo del portal, sin duplicados (lo que se refleja en ambos logs) */
+function aLogCli() {
+  const all = [...S.audit, ...S.pAudit.filter(aRelCli)].sort((a, b) => +b.fecha - +a.fecha), out = [];
+  all.forEach(a => { if (!out.some(b => b.usuario === a.usuario && b.entidad === a.entidad && b.detalle === a.detalle && Math.abs(+b.fecha - +a.fecha) < 3000)) out.push(a); });
+  return out;
+}
+function aIntegridadCli() {
+  const out = h('div'), run = () => { const r = aVerify(S.audit), p = aVerify(S.pAudit), ok = r.ok && p.ok;
+    out.replaceChildren(h('div', { class: 'card', style: 'margin-top:12px;border-left:6px solid ' + (ok ? 'var(--c-ok)' : 'var(--c-bad)') }, h('h3', { text: ok ? 'Los registros están íntegros' : 'Se detectó una alteración' }),
+      h('p', { text: ok ? `Registro de tu restaurante: ${r.n} registros verificados, cada huella coincide con su contenido y con el registro anterior. Registro del portal: sin alteraciones. Verificado el ${fdt(new Date())}.` : 'Alguno de los registros no coincide con su huella. Avisa al proveedor desde Soporte.' }))); };
+  run();
+  return h('div', null, h('p', { class: 'muted', style: 'margin-top:0', text: 'Cada registro guarda la huella del anterior, como una cadena. Si alguien edita o borra uno, esta verificación lo detecta. Tú no puedes cambiar los registros, y nadie más desde la aplicación.' }),
+    h('div', { class: 'actions' }, h('button', { class: 'btn primary', type: 'button', onclick: run }, ic('shield'), 'Verificar ahora')), out);
+}
+function viewClienteAuditoria() {
+  return h('div', null, pageHead('Auditoría', 'Quién hizo qué, cuándo y desde dónde en tu restaurante y en tu cuenta. Solo lectura: los registros no se pueden editar ni borrar.'),
+    tabsView([
+      { label: 'Resumen', render: () => aResumen('cli') },
+      { label: 'Toda la actividad', render: () => aActividad('cli') },
+      { label: 'Equipo del restaurante', render: () => aActividad('cli', { pred: a => a.rol === 'admin_local' || a.rol === 'operador', help: 'Lo que hacen el administrador y el operador: precios, platos, pedidos, inventario, personal y más.' }) },
+      { label: 'Mis acciones', render: () => aActividad('cli', { pred: a => a.usuario === 'cliente', help: 'Todo lo que hiciste tú como Gerencia: usuarios, pagos, soporte, descargas y accesos.' }) },
+      { label: 'Licencia y facturación', render: () => aActividad('cli', { ents: ['licencia', 'pago', 'plan', 'soporte', 'instalación'], help: 'Tu licencia, los pagos, los tickets de soporte y el contacto de tu instalación con el servidor.' }) },
+      { label: 'Accesos y seguridad', render: () => aActividad('cli', { ents: ['sesión', 'seguridad'], help: 'Inicios y cierres de sesión, intentos fallidos, bloqueos y accesos sin permiso.' }) },
+      { label: 'Integridad', render: aIntegridadCli }]));
+}
