@@ -604,7 +604,7 @@ function siteFooter() {
   return h('footer', { class: 's-foot' }, h('div', { class: 's-wrap' }, h('div', { class: 's-foot-grid' },
     h('div', null, h('a', { class: 's-brand light', href: '#/web' }, h('span', { class: 'brand-mark' }, h('img', { class: 'brand-img', src: LOGO, alt: 'RestoHub' })), h('span', null, h('b', { text: 'RestoHub' }))), h('p', { text: 'Programa para calcular el precio y la utilidad de cada plato según el canal de venta, con presupuesto, inventario, personal y operaciones.' })),
     col('Sitio', ...[['web', 'Inicio'], ['servicios', 'Servicios'], ['planes', 'Planes'], ['nosotros', 'Sobre nosotros'], ['contacto', 'Contacto'], ['consulta', 'Consulta tu solicitud']].map(([k, t]) => h('a', { href: '#/' + k, text: t }))),
-    col('Portales', ...PORTALES.map(p => h('a', { href: '#/acceso', onclick: () => { S.loginSel = p.rol; }, text: p.portal }))),
+    col('Portales', ...PORTALES.filter(p => p.rol !== 'dev').map(p => h('a', { href: '#/acceso', onclick: () => { S.loginSel = p.rol; }, text: p.portal }))),
     col('Legal', h('a', { href: '#/cookies', text: 'Política de cookies' }), h('a', { href: '#/privacidad', text: 'Política de privacidad' }), h('a', { href: '#/terminos', text: 'Términos de uso' }), h('button', { class: 'linkish', type: 'button', onclick: () => cookieDialog() }, 'Configurar cookies'))),
     h('div', { class: 's-foot-bot' }, h('span', { text: '© 2026 RestoHub · Proyecto de Introducción a la Ingeniería de Software, ISTER' }), h('span', { text: 'Quito, Ecuador · Prototipo con datos de ejemplo' }))));
 }
@@ -734,14 +734,14 @@ function viewLogin() {
   const u = h('input', { id: 'lu', autocomplete: 'username', required: true, placeholder: 'Tu usuario' }), p = h('input', { id: 'lp', type: 'password', autocomplete: 'current-password', required: true, placeholder: 'Tu contraseña' });
   const eye = h('button', { class: 'icon-btn eye', type: 'button', 'aria-label': 'Mostrar u ocultar contraseña', onclick: () => { p.type = p.type === 'password' ? 'text' : 'password'; } }, ic('eye'));
   const cards = h('div', { class: 'role-pick' }), chips = h('div', { class: 'chips' });
-  const TABS = [{ id: 0, label: 'Software', roles: ['super'] }, { id: 1, label: 'Cliente', roles: ['cliente', 'admin_local', 'operador'] }];
-  const tabDe = rol => (rol === 'super' || rol === 'dev') ? 0 : 1;
+  const TABS = [{ id: 0, label: 'Cliente', roles: ['cliente', 'admin_local', 'operador'] }, { id: 1, label: 'Software', roles: ['super'] }];
+  const tabDe = rol => (rol === 'super' || rol === 'dev') ? 1 : 0;
   if (S.loginTab == null) S.loginTab = S.loginSel != null ? tabDe(S.loginSel) : 0;
   const tabs = h('div', { class: 'seg', role: 'tablist', 'aria-label': 'Tipo de acceso' });
   const tabNote = h('p', { class: 'muted', style: 'margin:10px 0 0;font-size:14px;line-height:1.45' });
   function drawTabs() {
     tabs.replaceChildren(...TABS.map(t => h('button', { type: 'button', role: 'tab', 'aria-pressed': String(S.loginTab === t.id), onclick: () => { S.loginTab = t.id; draw(); } }, t.label)));
-    tabNote.textContent = S.loginTab === 1 ? 'El Cliente (Gerencia) es el titular de la licencia; el Administrador y el Operador son usuarios del restaurante, asignados por Gerencia.' : 'Equipo del proveedor del software: propietario.';
+    tabNote.textContent = S.loginTab === 0 ? 'El Cliente (Gerencia) es el titular de la licencia; el Administrador y el Operador son usuarios del restaurante, asignados por Gerencia.' : 'Equipo del proveedor del software: propietario.';
   }
   function pick(pt, quiet) {
     S.loginSel = pt.rol; S.loginTab = tabDe(pt.rol); u.value = pt.user; p.value = DEMO_PASS; err.hidden = true; draw();
