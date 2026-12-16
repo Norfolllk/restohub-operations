@@ -738,14 +738,14 @@ function viewLogin() {
   const u = h('input', { id: 'lu', autocomplete: 'username', required: true, placeholder: 'Tu usuario' }), p = h('input', { id: 'lp', type: 'password', autocomplete: 'current-password', required: true, placeholder: 'Tu contraseña' });
   const eye = h('button', { class: 'icon-btn eye', type: 'button', 'aria-label': 'Mostrar u ocultar contraseña', onclick: () => { p.type = p.type === 'password' ? 'text' : 'password'; } }, ic('eye'));
   const cards = h('div', { class: 'role-pick' }), chips = h('div', { class: 'chips' });
-  const TABS = [{ id: 0, label: 'Software', roles: ['super', 'dev'] }, { id: 1, label: 'Cliente', roles: ['cliente', 'admin_local', 'operador'] }];
+  const TABS = [{ id: 0, label: 'Software', roles: ['super'] }, { id: 1, label: 'Cliente', roles: ['cliente', 'admin_local', 'operador'] }];
   const tabDe = rol => (rol === 'super' || rol === 'dev') ? 0 : 1;
   if (S.loginTab == null) S.loginTab = S.loginSel != null ? tabDe(S.loginSel) : 0;
   const tabs = h('div', { class: 'seg', role: 'tablist', 'aria-label': 'Tipo de acceso' });
   const tabNote = h('p', { class: 'muted', style: 'margin:10px 0 0;font-size:14px;line-height:1.45' });
   function drawTabs() {
     tabs.replaceChildren(...TABS.map(t => h('button', { type: 'button', role: 'tab', 'aria-pressed': String(S.loginTab === t.id), onclick: () => { S.loginTab = t.id; draw(); } }, t.label)));
-    tabNote.textContent = S.loginTab === 1 ? 'El Cliente (Gerencia) es el titular de la licencia; el Administrador y el Operador son usuarios del restaurante, asignados por Gerencia.' : 'Equipo del proveedor del software: propietario y desarrollador.';
+    tabNote.textContent = S.loginTab === 1 ? 'El Cliente (Gerencia) es el titular de la licencia; el Administrador y el Operador son usuarios del restaurante, asignados por Gerencia.' : 'Equipo del proveedor del software: propietario.';
   }
   function pick(pt, quiet) {
     S.loginSel = pt.rol; S.loginTab = tabDe(pt.rol); u.value = pt.user; p.value = DEMO_PASS; err.hidden = true; draw();
@@ -770,7 +770,8 @@ function viewLogin() {
     h('p', { style: 'text-align:center;margin:10px 0 0' }, h('button', { class: 'link-btn', type: 'button', onclick: recuperarAcceso }, '¿Olvidaste tu contraseña?')),
     DEMO ? h('div', { class: 'demo' }, h('div', { class: 'demo-t' }, ic('star'), h('b', { text: 'Accesos de demostración' }), h('small', { text: 'Toca uno y se rellenan usuario y contraseña' })), chips) : null,
     h('p', { class: 'muted', style: 'margin:12px 0 0;font-size:14px', text: 'Solo en la demostración se muestran estos accesos. En la versión real la pantalla no los muestra, y tras 5 intentos fallidos el acceso se bloquea 15 minutos.' }));
-  const sel = DEMO ? PORTALES.find(x => x.rol === S.loginSel) : null; if (sel) pick(sel, true); draw();
+  const visibles = PORTALES.filter(x => TABS[tabDe(x.rol)].roles.includes(x.rol));
+  const sel = DEMO ? visibles.find(x => x.rol === S.loginSel) : null; if (sel) pick(sel, true); draw();
   return h('div', { class: 'login' },
     h('div', { class: 'login-art' }, h('a', { class: 's-brand light', href: '#/web' }, h('span', { class: 'brand-mark' }, h('img', { class: 'brand-img', src: LOGO, alt: 'RestoHub' })), h('span', null, h('b', { text: 'RestoHub' }), h('small', { text: 'Gestión de restaurantes' }))),
       h('div', null, h('h2', null, DEMO ? 'Elige tu portal y ' : 'Tu restaurante, ', h('em', { text: DEMO ? 'entra.' : 'en números.' })), h('p', { text: 'Cada rol tiene su propio panel, sus menús y sus permisos.' }), DEMO ? h('div', null, tabs, tabNote, h('div', { style: 'height: 12px' }), cards) : null),
